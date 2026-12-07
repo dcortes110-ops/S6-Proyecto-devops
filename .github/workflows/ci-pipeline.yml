@@ -1,0 +1,25 @@
+name: CI - S6 DevOps
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build frontend
+        run: docker build -t s6-frontend ./frontend
+      - name: Build API
+        run: docker build -t s6-api ./api
+      - name: Validar compose.yaml
+        run: docker compose -f compose.yaml config -q && echo compose.yaml OK
+      - name: Test API
+        run: |
+          pip install -r api/requirements.txt pytest
+          python -m pytest api/tests -v
+      - name: Deploy simulado
+        run: |
+          echo Deploy simulado: docker compose up -d --build
+          echo No se publica en servidores externos.
