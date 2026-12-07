@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalogo de Documentos - Unidad Administrativa</title>
+<style>body{font-family:Arial,sans-serif;max-width:900px;margin:30px auto;padding:0 16px}header{background:#0b6b4a;color:#fff;padding:18px;border-radius:10px}.card{border:1px solid #ddd;border-radius:10px;padding:14px;margin:12px 0}button{padding:8px 14px;cursor:pointer}select{padding:8px}.ok{color:#0b6b4a;font-weight:bold}.error{color:#b00020;font-weight:bold}</style></head>
+<body><header><h1>Catalogo de documentos de consulta</h1><p>Unidad administrativa &bull; Una sola version vigente por documento &bull; Datos simulados</p><p>Estado del servicio: <span id="estado">Verificando...</span></p></header>
+<main><label>Categoria: <select id="categoria"><option value="">Todas</option><option value="Administrativo">Administrativo</option><option value="Finanzas">Finanzas</option><option value="Recursos Humanos">Recursos Humanos</option><option value="Operaciones">Operaciones</option></select></label>
+<button onclick="cargar()">Consultar catalogo</button><div id="lista"></div><p><small>Fuente: API interna <code>api:5000</code> &rarr; frontend Nginx. Si el catalogo no carga, revisar <code>docker compose ps</code> y <code>docker compose logs api</code>.</small></p></main>
+<script>
+async function cargar(){const cat=document.getElementById('categoria').value;const url='/api/documentos'+(cat?'?categoria='+encodeURIComponent(cat):'');try{const r=await fetch(url);const d=await r.json();document.getElementById('lista').innerHTML=d.documentos.map(x=>`<div class="card"><b>${x.titulo}</b><br>Categoria: ${x.categoria} | Version: ${x.version} | Responsable: ${x.responsable}<br>Actualizado: ${x.actualizado} | Estado: ${x.estado}</div>`).join('')||'<p>Sin resultados.</p>';}catch(e){document.getElementById('lista').innerHTML='<p class="error">No se pudo contactar a la API.</p>';}}
+async function estado(){try{const r=await fetch('/api/health');const d=await r.json();document.getElementById('estado').textContent=d.status==='ok'?'OPERATIVO ('+d.servicio+')':'CON FALLA';document.getElementById('estado').className='ok';}catch(e){document.getElementById('estado').textContent='NO DISPONIBLE';document.getElementById('estado').className='error';}}
+estado();cargar();
+</script></body></html>
